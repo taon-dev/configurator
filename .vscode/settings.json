@@ -8,8 +8,8 @@
     }
   ],
   "workbench.colorCustomizations": {
-    "activityBar.background": "#98a027",
-    "statusBar.background": "#2f4193",
+    "activityBar.background": "#952843",
+    "statusBar.background": "#952843",
     "statusBar.debuggingBackground": "#15d8ff"
   },
   "files.watcherExclude": {
