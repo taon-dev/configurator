@@ -132,7 +132,7 @@
         "!**/node_modules/**"
       ],
       "args": [
-        "--extensionDevelopmentPath=${workspaceFolder}/tmp-vscode-proj/development/taon-dev-configurator"
+        "--extensionDevelopmentPath=${workspaceFolder}/tmp-vscode-proj/development/configurator"
       ],
       "preLaunchTask": "Update package.json vscode metadata"
     }

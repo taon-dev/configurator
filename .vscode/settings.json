@@ -115,7 +115,7 @@
     "**/src/app.auto-gen-ver.js": true,
     "sub-projects": true
   },
-  "window.title": "taon-projects/taon-dev-configurator () [ ${activeEditorShort}]",
+  "window.title": "taon-dev/configurator () [ ${activeEditorShort}]",
   "files.exclude": {
     "_changelog": true,
     ".sass-cache": true,

@@ -106,117 +106,14 @@ const t = Translation.for(Taon.__FILE_RELATIVE_PATH, Taon.LANG_IMPORT_MAP, {
     TranslateDirective,
     JsonPipe,
   ],
-  // // Uncomment to have simples template
-  // template: `
-  //   @if (itemsLoaded()) {
-  //     <router-outlet />
-  //   }
-  // `,
+  // Uncomment to have simples template
   template: `
     @if (itemsLoaded()) {
-      @if (navItems.length > 0) {
-        <nav
-          mat-tab-nav-bar
-          class="shadow-1"
-          [tabPanel]="tabPanel">
-          @for (item of navItems; track item.path) {
-            <a
-              mat-tab-link
-              href="javascript:void(0)"
-              [style.text-decoration]="
-                (activePath === item.path && !forceShowBaseRootApp) ||
-                ('/' === item.path && forceShowBaseRootApp)
-                  ? 'underline'
-                  : 'none'
-              "
-              (click)="navigateTo(item)">
-              @if (item.path === '/') {
-                <mat-icon
-                  aria-hidden="false"
-                  aria-label="Example home icon"
-                  fontIcon="home"></mat-icon>
-              } @else {
-                {{ item.label }}
-              }
-            </a>
-          }
-          <a
-            mat-tab-link
-            href="javascript:void(0)"
-            (click)="openSettings(200, 200)">
-            <mat-icon>settings</mat-icon>
-          </a>
-        </nav>
-
-        <mat-tab-nav-panel #tabPanel>
-          @if (!forceShowBaseRootApp) {
-            <router-outlet />
-          }
-        </mat-tab-nav-panel>
-      }
-      @if (navItems.length === 0) {
-        <nav class="shadow-1 w-full p-2">
-          <button
-            mat-icon-button
-            (click)="openSettings(200, 200)">
-            <mat-icon>settings</mat-icon>
-          </button>
-        </nav>
-      }
-
-      @if (navItems.length === 0 || forceShowBaseRootApp) {
-        <mat-card class="m-2">
-          <mat-card-content>
-            <h3>{{ t.gettext('Basic app info') }}</h3>
-            {{ t.gettext('Name') }}: taon-dev-configurator<br />
-            {{ t.gettext('Angular version:') }} {{ angularVersion }}<br />
-            {{ t.gettext('Taon backend:') }} {{ taonMode }}<br />
-          </mat-card-content>
-        </mat-card>
-
-        <mat-card class="m-2">
-          <mat-card-content>
-            <h3>{{ exampleUserTitle() }}</h3>
-            <ul>
-              @for (user of users(); track user.id) {
-                <li class="p-1">
-                  {{ user | json }}
-                  <button
-                    mat-flat-button
-                    (click)="deleteUser(user)">
-                    <mat-icon>delete user</mat-icon>
-                  </button>
-                </li>
-              }
-            </ul>
-            <br />
-            <button
-              class="ml-1"
-              matButton="outlined"
-              (click)="addUser()">
-              {{ t.gettext('Add new example user with random name') }}
-            </button>
-          </mat-card-content>
-        </mat-card>
-
-        <mat-card class="m-2">
-          <mat-card-content>
-            <h3 translate>Example hello world from backend API:</h3>
-            {{ t.gettext('hello world from backend:') }}
-            <strong>{{ hello$ | async }}</strong>
-          </mat-card-content>
-        </mat-card>
-      }
-      <footer
-        class="text-center p-4 w-full select-none"
-        (click)="taonAdminService.enableDeveloperIf5Timetap()">
-        {{ t.gettext('Copyright') }} <strong>taon-dev-configurator</strong>
-        {{ year }}
-      </footer>
+      <router-outlet />
     }
   `,
 })
-export class TaonDevConfiguratorApp implements OnInit {
+export class ConfiguratorApp implements OnInit {
   t = t.for(this);
 
   exampleUserTitle = this.t.signal.gettext('Example users from backend API:');
@@ -251,9 +148,9 @@ export class TaonDevConfiguratorApp implements OnInit {
   }
 
   navItems =
-    TaonDevConfiguratorClientRoutes.length <= 1
+    ConfiguratorClientRoutes.length <= 1
       ? []
-      : TaonDevConfiguratorClientRoutes.filter(r => r.path !== undefined).map(
+      : ConfiguratorClientRoutes.filter(r => r.path !== undefined).map(
           r => ({
             path: r.path === '' ? '/' : `/${r.path}`,
             label: r.path === '' ? 'Home' : `${r.path}`,
@@ -281,7 +178,7 @@ export class TaonDevConfiguratorApp implements OnInit {
     //Add 'implements OnInit' to the class.
     console.log(globalThis?.location.pathname);
     // TODO set below from 1000 to zero in production
-    void Taon.removeLoader(1000).then(() => {
+    void Taon.removeLoader().then(() => {
       this.itemsLoaded.set(true);
     });
   }
@@ -349,23 +246,19 @@ export class UserApiService extends TaonBaseAngularService {
 
 //#region  taon-dev-configurator routes
 //#region @browser
-export const TaonDevConfiguratorServerRoutes: ServerRoute[] = [
+export const ConfiguratorServerRoutes: ServerRoute[] = [
   {
     path: '**',
     renderMode: RenderMode.Prerender,
   },
 ];
-export const TaonDevConfiguratorClientRoutes: Routes = [
+export const ConfiguratorClientRoutes: Routes = [
   {
     path: '',
-    pathMatch: 'full',
-    redirectTo: () => {
-      if (TaonDevConfiguratorClientRoutes.length === 1) {
-        return '';
-      }
-      return TaonDevConfiguratorClientRoutes.find(r => r.path !== '')!.path!;
-    },
+    loadChildren: () =>
+      import('./app/main-page/main-page.routes').then(m => m.MainPageRoutes),
   },
+
   // PUT ALL ROUTES HERE
   // @placeholder-for-routes
 
@@ -380,12 +273,12 @@ export const TaonDevConfiguratorClientRoutes: Routes = [
 
 //#region  taon-dev-configurator app configs
 //#region @browser
-export const TaonDevConfiguratorAppConfig: ApplicationConfig = {
+export const ConfiguratorAppConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
     {
       provide: TAON_CONTEXT,
-      useFactory: () => TaonDevConfiguratorContext,
+      useFactory: () => ConfiguratorContext,
     },
     providePrimeNG({
       theme: {
@@ -395,12 +288,12 @@ export const TaonDevConfiguratorAppConfig: ApplicationConfig = {
     {
       provide: APP_INITIALIZER,
       multi: true,
-      useFactory: () => TaonDevConfiguratorStartFunction,
+      useFactory: () => ConfiguratorStartFunction,
     },
     provideBrowserGlobalErrorListeners(),
     // remove withHashLocation() to use SSR
     provideRouter(
-      TaonDevConfiguratorClientRoutes,
+      ConfiguratorClientRoutes,
       withHashLocation(),
       withComponentInputBinding(),
     ),
@@ -413,15 +306,15 @@ export const TaonDevConfiguratorAppConfig: ApplicationConfig = {
   ],
 };
 
-export const TaonDevConfiguratorServerConfig: ApplicationConfig = {
+export const ConfiguratorServerConfig: ApplicationConfig = {
   providers: [
-    provideServerRendering(withRoutes(TaonDevConfiguratorServerRoutes)),
+    provideServerRendering(withRoutes(ConfiguratorServerRoutes)),
   ],
 };
 
-export const TaonDevConfiguratorConfig = mergeApplicationConfig(
-  TaonDevConfiguratorAppConfig,
-  TaonDevConfiguratorServerConfig,
+export const ConfiguratorConfig = mergeApplicationConfig(
+  ConfiguratorAppConfig,
+  ConfiguratorServerConfig,
 );
 //#endregion
 //#endregion
@@ -488,8 +381,8 @@ class UserMigration extends TaonBaseMigration {
 //#endregion
 
 //#region  taon-dev-configurator context
-var TaonDevConfiguratorContext = Taon.createContext(() => ({
-  ...HOST_CONFIG['TaonDevConfiguratorContext'],
+var ConfiguratorContext = Taon.createContext(() => ({
+  ...HOST_CONFIG['ConfiguratorContext'],
   contexts: { TaonBaseContext },
 
   //#region @websql
@@ -514,7 +407,7 @@ var TaonDevConfiguratorContext = Taon.createContext(() => ({
 //#endregion
 
 //#region  taon-dev-configurator start function
-export const TaonDevConfiguratorStartFunction = async (
+export const ConfiguratorStartFunction = async (
   startParams?: Taon.StartParams,
 ): Promise<void> => {
   //#region @browser
@@ -525,7 +418,7 @@ export const TaonDevConfiguratorStartFunction = async (
   await TaonStor.awaitAll();
   //#endregion
 
-  await TaonDevConfiguratorContext.initialize(startParams);
+  await ConfiguratorContext.initialize(startParams);
 
   //#region initialize auto generated active contexts
   const autoGeneratedActiveContextsForApp: TaonContext[] = [
@@ -579,5 +472,5 @@ export const TaonDevConfiguratorStartFunction = async (
 //#endregion
 
 //#region default export
-export default TaonDevConfiguratorStartFunction;
+export default ConfiguratorStartFunction;
 //#endregion
