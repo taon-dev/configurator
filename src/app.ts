@@ -150,12 +150,10 @@ export class ConfiguratorApp implements OnInit {
   navItems =
     ConfiguratorClientRoutes.length <= 1
       ? []
-      : ConfiguratorClientRoutes.filter(r => r.path !== undefined).map(
-          r => ({
-            path: r.path === '' ? '/' : `/${r.path}`,
-            label: r.path === '' ? 'Home' : `${r.path}`,
-          }),
-        );
+      : ConfiguratorClientRoutes.filter(r => r.path !== undefined).map(r => ({
+          path: r.path === '' ? '/' : `/${r.path}`,
+          label: r.path === '' ? 'Home' : `${r.path}`,
+        }));
 
   readonly hello$ = this.userApiService.userController
     .helloWorld()
@@ -307,9 +305,7 @@ export const ConfiguratorAppConfig: ApplicationConfig = {
 };
 
 export const ConfiguratorServerConfig: ApplicationConfig = {
-  providers: [
-    provideServerRendering(withRoutes(ConfiguratorServerRoutes)),
-  ],
+  providers: [provideServerRendering(withRoutes(ConfiguratorServerRoutes))],
 };
 
 export const ConfiguratorConfig = mergeApplicationConfig(

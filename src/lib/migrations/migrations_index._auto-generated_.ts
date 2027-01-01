@@ -1,5 +1,5 @@
 // THIS FILE IS GENERATED - DO NOT MODIFY
 
 // THIS FILE IS GENERATED - DO NOT MODIFY
-export const MIGRATIONS_CLASSES_FOR_TaonDevConfiguratorContext = {};
+export const MIGRATIONS_CLASSES_FOR_ConfiguratorContext = {};
 // THIS FILE IS GENERATED - DO NOT MODIFY
